@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -240,13 +241,27 @@ body{background:var(--light);color:var(--text);min-height:100vh}
 .payment-summary-detail{font-size:11px;color:#7b8798;line-height:1.8}
 .payment-submit{width:100%;padding:15px;border:0;border-radius:10px;background:linear-gradient(110deg,#102447,#1769e0);color:white;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 7px 18px rgba(23,105,224,.16)}
 .payment-submit:hover{opacity:.92;transform:translateY(-1px)}
+.payment-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .payment-message{display:none;margin-top:15px;padding:14px;border-radius:10px;font-size:12px;line-height:1.7}
 .payment-message.show{display:block}
 .payment-message.warning{background:#fff7e5;border:1px solid #f0d99e;color:#805d16}
 .payment-message.error{background:#fff0f0;border:1px solid #f3caca;color:#a12626}
+.payment-message.success{background:#eaf8ef;border:1px solid #c8ebd2;color:#166534}
 .payment-support{display:block;text-align:center;margin-top:13px;padding:14px;border-radius:10px;background:#e9f5ff;color:#1769e0;font-size:12px;font-weight:bold;text-decoration:none}
 .payment-support:hover{background:#d9edff}
 .payment-disclaimer{font-size:11px;color:#7b8798;line-height:1.7;margin-top:16px;padding:13px;background:#f5f7fa;border-radius:9px}
+.payment-history-table-wrap{width:100%;overflow-x:auto;margin-top:15px}
+.payment-history-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+.payment-history-table th{background:#f3f6fb;color:#52627a;text-align:left;padding:13px 11px;font-size:10px;letter-spacing:.5px}
+.payment-history-table td{padding:13px 11px;border-bottom:1px solid #edf0f5;color:#35445a}
+.payment-history-table tr:last-child td{border-bottom:none}
+.payment-status{display:inline-block;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold}
+.payment-status.pending{background:#fff4d6;color:#986500}
+.payment-status.approved{background:#dcfce7;color:#166534}
+.payment-status.rejected{background:#fee2e2;color:#991b1b}
+.payment-history-empty{text-align:center;padding:25px 12px;color:#8793a5;font-size:12px;background:#f8faff;border-radius:10px}
+.payment-refresh{border:1px solid #dce7f7;background:#f4f8ff;color:#1769e0;border-radius:8px;padding:9px 12px;font-size:11px;font-weight:bold;cursor:pointer}
+.payment-refresh:disabled{opacity:.6;cursor:not-allowed}
 .logout-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(4,15,34,.78);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:18px}
 .logout-modal{width:100%;max-width:390px;background:white;border-radius:19px;padding:27px;text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.3);animation:modalAppear .25s ease}
 .logout-icon{width:65px;height:65px;margin:0 auto 17px;border-radius:50%;display:grid;place-items:center;background:#fff1f1;color:#d14343;font-size:29px}
@@ -321,7 +336,7 @@ body{background:var(--light);color:var(--text);min-height:100vh}
         <button class="nav-button" onclick="showPage('support',this)">✉ Customer Service</button>
         <a class="nav-button" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">✈ Telegram Channel</a>
         <a class="nav-button" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">◉ Discussion Group</a>
-        <a class="nav-button" href="https://t.me/AlexanderCEO" target="_blank" rel="noopener noreferrer">♛ CEO Telegram</a>
+        <a class="nav-button ceo-telegram-link" href="https://t.me/AlexanderBHCEO" target="_blank" rel="noopener noreferrer">♛ CEO Telegram</a>
     </div>
     <button class="nav-button logout" onclick="logout()">↪ Logout</button>
 </aside>
@@ -438,26 +453,35 @@ body{background:var(--light);color:var(--text);min-height:100vh}
 </section>
 
 <section class="page" id="payments">
-    <h2 class="page-title">Payment Center</h2><p class="page-description">Manage your deposit and withdrawal enquiries.</p>
-    <div class="payment-hero"><small>BLUE HORIZON AI · PAYMENT CENTER</small><h2>Payment Services</h2><p>View your payment request details and contact our customer service team for assistance.</p></div>
+    <h2 class="page-title">Payment Center</h2><p class="page-description">Submit and track your deposit and withdrawal requests.</p>
+    <div class="payment-hero"><small>BLUE HORIZON AI · PAYMENT CENTER</small><h2>Payment Services</h2><p>Submit your payment request and follow its status in your payment history.</p></div>
+
     <div class="payment-panel">
         <h3>Create a Payment Request</h3>
-        <p class="payment-description">Choose the type of request and enter the amount you want to discuss with customer service.</p>
+        <p class="payment-description">Choose the type of request and enter the amount. Your request will be saved for owner review.</p>
         <div class="payment-type-grid">
-            <button type="button" class="payment-type-option active" id="depositChoice" onclick="selectPaymentType('Deposit')"><span class="payment-icon">💰</span><strong>Deposit</strong><small>Add funds to your account</small></button>
-            <button type="button" class="payment-type-option" id="withdrawalChoice" onclick="selectPaymentType('Withdrawal')"><span class="payment-icon">🏦</span><strong>Withdrawal</strong><small>15% withdrawal fee applies</small></button>
+            <button type="button" class="payment-type-option active" id="depositChoice" onclick="selectPaymentType('Deposit')"><span class="payment-icon">💰</span><strong>Deposit</strong><small>Minimum deposit: 500 ETB</small></button>
+            <button type="button" class="payment-type-option" id="withdrawalChoice" onclick="selectPaymentType('Withdrawal')"><span class="payment-icon">🏦</span><strong>Withdrawal</strong><small>15% platform withdrawal fee</small></button>
         </div>
         <input type="hidden" id="paymentType" value="Deposit">
-        <div class="payment-field"><label for="paymentAmount">AMOUNT (ETB)</label><input type="number" id="paymentAmount" min="1" step="0.01" placeholder="Enter your amount" oninput="updatePaymentSummary()"></div>
+        <div class="payment-field"><label for="paymentAmount">AMOUNT (ETB)</label><input type="number" id="paymentAmount" min="500" step="0.01" placeholder="Minimum 500 ETB" oninput="updatePaymentSummary()"></div>
         <div class="payment-summary">
             <div class="payment-summary-top">REQUEST SUMMARY</div>
             <div class="payment-summary-amount" id="paymentSummaryAmount">0.00 ETB</div>
-            <div class="payment-summary-detail" id="paymentSummaryType">Deposit request</div>
+            <div class="payment-summary-detail" id="paymentSummaryType">Deposit request · Minimum deposit: 500 ETB</div>
         </div>
-        <button class="payment-submit" onclick="paymentNotice()">CONTINUE TO CUSTOMER SERVICE →</button>
+        <button type="button" class="payment-submit" id="paymentSubmitButton" onclick="submitPaymentRequest()">SUBMIT PAYMENT REQUEST →</button>
         <div class="payment-message" id="paymentMessage" role="status"></div>
         <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">✈ CONTACT OFFICIAL CUSTOMER SERVICE</a>
-        <div class="payment-disclaimer"><strong>Important:</strong> This page is currently a payment request preview. It does not submit, save, approve or process transactions. Contact official customer service to discuss your request. The 15% withdrawal fee is displayed as a deduction from the requested withdrawal amount.</div>
+        <div class="payment-disclaimer"><strong>Important:</strong> Submitting a request records it for review; it does not automatically transfer or process money. The owner controls request approvals and status updates. A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The estimated net payout is 85% of the requested amount.</div>
+    </div>
+
+    <div class="payment-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div><h3>Payment Request History</h3><p class="payment-description" style="margin:5px 0 0">Review your submitted deposits and withdrawals and their latest status.</p></div>
+            <button type="button" class="payment-refresh" id="paymentHistoryRefresh" onclick="loadPaymentHistory()">↻ REFRESH HISTORY</button>
+        </div>
+        <div id="paymentHistory" style="margin-top:17px"><div class="payment-history-empty">Your payment history will appear here.</div></div>
     </div>
 </section>
 
@@ -493,8 +517,8 @@ body{background:var(--light);color:var(--text);min-height:100vh}
         </div>
         <div style="margin-top:25px;padding-top:20px;border-top:1px solid #edf0f5">
             <h3>CEO Telegram Contact</h3>
-            <p style="color:#7b8798;font-size:13px;margin-bottom:15px">Contact the CEO through the official Telegram account.</p>
-            <a href="https://t.me/AlexanderCEO" target="_blank" rel="noopener noreferrer" class="telegram-button">✈ CONTACT CEO · @AlexanderCEO</a>
+            <p style="color:#7b8798;font-size:13px;margin-bottom:15px">Contact the CEO through the owner-managed Telegram account.</p>
+            <a href="https://t.me/AlexanderBHCEO" data-ceo-link target="_blank" rel="noopener noreferrer" class="telegram-button">✈ CONTACT CEO · @AlexanderBHCEO</a>
         </div>
     </div>
 </section>
@@ -510,11 +534,11 @@ body{background:var(--light);color:var(--text);min-height:100vh}
         <button class="modal-close" onclick="closeProgramModal()" aria-label="Close">×</button>
         <div class="program-header"><h2>📢 BLUE HORIZON AI</h2><p><strong>PROGRAM HIGHLIGHTS</strong></p><p>Discover the program features and participation conditions.</p></div>
         <div class="program-item"><div class="emoji">🎁</div><div><h3>15% Invitation Reward</h3><p>Eligible members may qualify for a 15% invitation reward under the official referral policy.</p></div></div>
-        <div class="program-item"><div class="emoji">💰</div><div><h3>15% Withdrawal Fee</h3><p>A 15% fee is deducted from the requested withdrawal amount. The remaining 85% is the estimated amount payable to the member.</p></div></div>
+        <div class="program-item"><div class="emoji">💰</div><div><h3>15% Withdrawal Fee</h3><p>A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The remaining 85% is the estimated amount payable to the member.</p></div></div>
         <div class="program-item"><div class="emoji">✅</div><div><h3>Minimum Deposit: 500 ETB</h3><p>Minimum participation deposit, subject to membership conditions.</p></div></div>
-        <div class="program-item"><div class="emoji">💵</div><div><h3>Minimum Withdrawal: 22 ETB</h3><p>Withdrawal requests are subject to account verification and applicable requirements.</p></div></div>
+        <div class="program-item"><div class="emoji">💵</div><div><h3>Minimum Withdrawal: 400 ETB</h3><p>Withdrawal requests must be at least 400 ETB and are subject to account verification and owner approval.</p></div></div>
         <div class="program-item"><div class="emoji">🌟</div><div><h3>Our Commitment</h3><p>Clear program information, transparent procedures and accessible customer support.</p></div></div>
-        <div class="program-disclaimer"><strong>Important:</strong> Please review all deposit, withdrawal and referral conditions before making financial commitments. The withdrawal fee is displayed before you contact customer service.</div>
+        <div class="program-disclaimer"><strong>Important:</strong> Please review all deposit, withdrawal and referral conditions before making financial commitments. The withdrawal fee is displayed before you submit a request.</div>
         <div class="telegram-links">
             <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">✈ JOIN TELEGRAM CHANNEL</a>
             <a class="telegram-link" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">◉ JOIN DISCUSSION GROUP</a>
@@ -537,14 +561,18 @@ const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const TASK_BUCKET="task-screenshots";
 const MAX_TASK_IMAGE_SIZE=8*1024*1024;
 const REGISTRATION_URL="https://yohaniskebede676.github.io/blue-horizon-ai-website/index.html";
+
 const WITHDRAWAL_FEE_RATE=0.15;
-const CEO_TELEGRAM_URL="https://t.me/AlexanderCEO";
+const MIN_WITHDRAWAL=400;
+const MIN_DEPOSIT=500;
+const DEFAULT_CEO_TELEGRAM_URL="https://t.me/AlexanderBHCEO";
 
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let currentReferralCode="";
 let currentReferralLink="";
 let taskListCache=[];
+let currentCEOTelegramURL=DEFAULT_CEO_TELEGRAM_URL;
 
 function showPage(pageId,button){
     document.querySelectorAll(".page").forEach(page=>page.classList.remove("active"));
@@ -556,6 +584,7 @@ function showPage(pageId,button){
     window.scrollTo(0,0);
     if(pageId==="invitation")loadInvitationCenter();
     if(pageId==="tasks")loadTasks();
+    if(pageId==="payments")loadPaymentHistory();
 }
 function openProgramModal(){document.getElementById("programModal").style.display="flex"}
 function closeProgramModal(){document.getElementById("programModal").style.display="none"}
@@ -743,6 +772,45 @@ function initializePremiumBankSelector(){
 function escapeHTML(value){
     return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
+
+/* OWNER-CONTROLLED CEO TELEGRAM
+   Members can read this setting but cannot change it from the dashboard.
+   The owner changes the value in the Supabase app_settings table. */
+async function loadCEOTelegramSetting(){
+    try{
+        const {data,error}=await supabaseClient
+            .from("app_settings")
+            .select("value")
+            .eq("key","ceo_telegram_url")
+            .maybeSingle();
+
+        if(error)throw error;
+
+        let url=DEFAULT_CEO_TELEGRAM_URL;
+        if(data&&data.value){
+            const candidate=String(data.value).trim();
+            const parsed=new URL(candidate);
+            if(parsed.protocol==="https:"&&parsed.hostname==="t.me"){
+                url=parsed.href;
+            }
+        }
+        currentCEOTelegramURL=url;
+    }catch(error){
+        console.warn("CEO Telegram setting could not be loaded. Using the default link.",error);
+        currentCEOTelegramURL=DEFAULT_CEO_TELEGRAM_URL;
+    }
+
+    document.querySelectorAll(".ceo-telegram-link,[data-ceo-link]").forEach(link=>{
+        link.href=currentCEOTelegramURL;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        if(link.hasAttribute("data-ceo-link")){
+            const username=currentCEOTelegramURL.split("/").filter(Boolean).pop()||"CEO";
+            link.textContent="✈ CONTACT CEO · @"+username.replace("@","");
+        }
+    });
+}
+
 function isTaskExpired(task){
     if(!task.deadline)return false;
     const deadline=new Date(task.deadline);
@@ -876,6 +944,212 @@ async function submitTask(event,taskId){
     }
 }
 
+/* PAYMENT REQUESTS AND PAYMENT HISTORY */
+function formatETB(amount){
+    return Number(amount||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";
+}
+function calculateWithdrawal(amount){
+    const fee=Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2));
+    const net=Number((amount-fee).toFixed(2));
+    return {requested:amount,fee,net};
+}
+function selectPaymentType(type){
+    document.getElementById("paymentType").value=type;
+    document.getElementById("depositChoice").classList.toggle("active",type==="Deposit");
+    document.getElementById("withdrawalChoice").classList.toggle("active",type==="Withdrawal");
+    const amountInput=document.getElementById("paymentAmount");
+    if(type==="Withdrawal"){
+        amountInput.min=String(MIN_WITHDRAWAL);
+        amountInput.placeholder="Minimum 400 ETB";
+    }else{
+        amountInput.min=String(MIN_DEPOSIT);
+        amountInput.placeholder="Minimum 500 ETB";
+    }
+    updatePaymentSummary();
+    const message=document.getElementById("paymentMessage");
+    message.className="payment-message";
+    message.textContent="";
+}
+function updatePaymentSummary(){
+    const type=document.getElementById("paymentType").value;
+    const amount=Number(document.getElementById("paymentAmount").value)||0;
+    const amountDisplay=document.getElementById("paymentSummaryAmount");
+    const detail=document.getElementById("paymentSummaryType");
+
+    if(type==="Withdrawal"){
+        if(amount>0){
+            const result=calculateWithdrawal(amount);
+            amountDisplay.textContent=formatETB(result.net);
+            detail.innerHTML=
+                "Requested amount: <strong>"+formatETB(result.requested)+"</strong><br>"+
+                "Platform withdrawal fee (15%): <strong>"+formatETB(result.fee)+"</strong><br>"+
+                "Estimated net payout (85%): <strong>"+formatETB(result.net)+"</strong><br>"+
+                (amount<MIN_WITHDRAWAL?'<strong style="color:#b42318">Minimum withdrawal is '+MIN_WITHDRAWAL+' ETB.</strong>':"");
+        }else{
+            amountDisplay.textContent="0.00 ETB";
+            detail.textContent="Minimum withdrawal: "+MIN_WITHDRAWAL+" ETB. Enter an amount to calculate the 15% platform fee and estimated net payout.";
+        }
+    }else{
+        amountDisplay.textContent=formatETB(Math.max(0,amount));
+        detail.innerHTML="Deposit request · No withdrawal fee<br>Minimum deposit: <strong>"+MIN_DEPOSIT+" ETB</strong>"+
+            (amount>0&&amount<MIN_DEPOSIT?'<br><strong style="color:#b42318">Minimum deposit is '+MIN_DEPOSIT+' ETB.</strong>':"");
+    }
+}
+function showPaymentMessage(type,message){
+    const box=document.getElementById("paymentMessage");
+    box.className="payment-message show "+type;
+    box.textContent=message;
+}
+
+async function submitPaymentRequest(){
+    const button=document.getElementById("paymentSubmitButton");
+    const type=document.getElementById("paymentType").value;
+    const amount=Number(document.getElementById("paymentAmount").value);
+
+    if(!currentUser){
+        showPaymentMessage("error","Your login session has expired. Please sign in again.");
+        return;
+    }
+    if(!Number.isFinite(amount)||amount<=0){
+        showPaymentMessage("error","Please enter a valid amount greater than zero.");
+        return;
+    }
+    if(type==="Deposit"&&amount<MIN_DEPOSIT){
+        showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");
+        return;
+    }
+    if(type==="Withdrawal"&&amount<MIN_WITHDRAWAL){
+        showPaymentMessage("error","The minimum withdrawal request is "+MIN_WITHDRAWAL+" ETB.");
+        return;
+    }
+
+    const fee=type==="Withdrawal"?Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2)):0;
+    const net=Number((amount-fee).toFixed(2));
+
+    button.disabled=true;
+    button.textContent="SUBMITTING REQUEST...";
+    try{
+        const {data,error}=await supabaseClient
+            .from("payment_requests")
+            .insert({
+                user_id:currentUser.id,
+                request_type:type,
+                amount:amount,
+                withdrawal_fee:fee,
+                net_amount:net,
+                status:"PENDING"
+            })
+            .select("id")
+            .single();
+
+        if(error)throw error;
+
+        document.getElementById("paymentAmount").value="";
+        updatePaymentSummary();
+
+        const confirmation=type==="Withdrawal"
+            ?"Your withdrawal request for "+formatETB(amount)+" has been submitted. Platform fee: "+formatETB(fee)+". Estimated net payout: "+formatETB(net)+". Your request is PENDING owner review."
+            :"Your deposit request for "+formatETB(amount)+" has been submitted and is PENDING owner review.";
+
+        showPaymentMessage("success","✓ "+confirmation);
+        await loadPaymentHistory();
+    }catch(error){
+        console.error("Payment request submission error:",error);
+        let message="Your payment request could not be saved. Please try again.";
+        if(error.code==="42P01"||error.code==="PGRST205"){
+            message="The payment_requests table is not configured in Supabase yet. Please ask the owner to set up the payment request table.";
+        }else if(error.code==="42501"){
+            message="Permission denied by Supabase. The owner must configure the payment request access policies.";
+        }else if(error.code==="23514"){
+            message="The request was rejected by a database validation rule. Please contact customer service.";
+        }else if(error.message){
+            message="Payment request was not saved: "+error.message;
+        }
+        showPaymentMessage("error",message);
+    }finally{
+        button.disabled=false;
+        button.textContent="SUBMIT PAYMENT REQUEST →";
+    }
+}
+
+function paymentStatusClass(status){
+    const value=String(status||"PENDING").toUpperCase();
+    if(value==="APPROVED")return "approved";
+    if(value==="REJECTED")return "rejected";
+    return "pending";
+}
+function formatPaymentDate(value){
+    if(!value)return "Date unavailable";
+    const date=new Date(value);
+    if(Number.isNaN(date.getTime()))return "Date unavailable";
+    return date.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+async function loadPaymentHistory(){
+    const history=document.getElementById("paymentHistory");
+    const refresh=document.getElementById("paymentHistoryRefresh");
+    if(!history)return;
+    if(!currentUser){
+        history.innerHTML='<div class="payment-history-empty">Please sign in again to view your payment history.</div>';
+        return;
+    }
+    if(refresh){
+        refresh.disabled=true;
+        refresh.textContent="LOADING...";
+    }
+    history.innerHTML='<div class="payment-history-empty">Loading your payment history...</div>';
+    try{
+        const {data,error}=await supabaseClient
+            .from("payment_requests")
+            .select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at")
+            .eq("user_id",currentUser.id)
+            .order("created_at",{ascending:false});
+
+        if(error)throw error;
+
+        if(!data||!data.length){
+            history.innerHTML='<div class="payment-history-empty">You have not submitted any payment requests yet.</div>';
+            return;
+        }
+
+        const rows=data.map(item=>{
+            const type=String(item.request_type||"").toLowerCase()==="withdrawal"?"Withdrawal":"Deposit";
+            const status=String(item.status||"PENDING").toUpperCase();
+            const safeStatus=["PENDING","APPROVED","REJECTED"].includes(status)?status:"PENDING";
+            const amount=formatETB(item.amount);
+            const fee=formatETB(item.withdrawal_fee||0);
+            const net=formatETB(item.net_amount??item.amount);
+            const date=formatPaymentDate(item.created_at);
+            return "<tr>"+
+                "<td>"+escapeHTML(type)+"</td>"+
+                "<td>"+escapeHTML(amount)+"</td>"+
+                "<td>"+escapeHTML(fee)+"</td>"+
+                "<td>"+escapeHTML(net)+"</td>"+
+                '<td><span class="payment-status '+paymentStatusClass(safeStatus)+'">'+escapeHTML(safeStatus)+"</span></td>"+
+                "<td>"+escapeHTML(date)+"</td>"+
+                "</tr>";
+        }).join("");
+
+        history.innerHTML=
+            '<div class="payment-history-table-wrap"><table class="payment-history-table">'+
+            "<thead><tr><th>TYPE</th><th>REQUESTED</th><th>FEE</th><th>NET PAYOUT</th><th>STATUS</th><th>DATE</th></tr></thead>"+
+            "<tbody>"+rows+"</tbody></table></div>";
+    }catch(error){
+        console.error("Payment history error:",error);
+        let message=error.message||"Unable to load payment history.";
+        if(error.code==="42P01"||error.code==="PGRST205"){
+            message="The payment_requests table has not been created in Supabase yet.";
+        }else if(error.code==="42501"){
+            message="Supabase access policies do not allow this account to view its payment history.";
+        }
+        history.innerHTML='<div class="payment-history-empty">'+escapeHTML(message)+'</div>';
+    }finally{
+        if(refresh){
+            refresh.disabled=false;
+            refresh.textContent="↻ REFRESH HISTORY";
+        }
+    }
+}
+
 async function loadDashboard(){
     try{
         const {data:authData,error:authError}=await supabaseClient.auth.getUser();
@@ -906,9 +1180,13 @@ async function loadDashboard(){
         document.getElementById("profilePhone").textContent=phone;
         document.getElementById("profileID").textContent=memberID;
         document.getElementById("profileLevel").textContent="Level "+membershipLevel;
+
+        await loadCEOTelegramSetting();
         await loadBankAccount();
         await loadInvitationCenter();
         await loadTasks();
+        await loadPaymentHistory();
+
         document.getElementById("loading").style.display="none";
         document.getElementById("dashboardContent").style.display="block";
         openProgramModal();
@@ -1077,70 +1355,6 @@ document.getElementById("bankForm").addEventListener("submit",async function(eve
     }finally{button.disabled=false;button.textContent="REGISTER BANK ACCOUNT"}
 });
 
-/* WITHDRAWAL FEE CALCULATION */
-function formatETB(amount){
-    return amount.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";
-}
-function calculateWithdrawal(amount){
-    const fee=Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2));
-    const net=Number((amount-fee).toFixed(2));
-    return {requested:amount,fee,net};
-}
-function selectPaymentType(type){
-    document.getElementById("paymentType").value=type;
-    document.getElementById("depositChoice").classList.toggle("active",type==="Deposit");
-    document.getElementById("withdrawalChoice").classList.toggle("active",type==="Withdrawal");
-    updatePaymentSummary();
-    const message=document.getElementById("paymentMessage");
-    message.className="payment-message";
-    message.textContent="";
-}
-function updatePaymentSummary(){
-    const type=document.getElementById("paymentType").value;
-    const amount=Number(document.getElementById("paymentAmount").value)||0;
-    const amountDisplay=document.getElementById("paymentSummaryAmount");
-    const detail=document.getElementById("paymentSummaryType");
-
-    if(type==="Withdrawal"){
-        if(amount>0){
-            const result=calculateWithdrawal(amount);
-            amountDisplay.textContent=formatETB(result.net);
-            detail.innerHTML=
-                "Requested withdrawal: <strong>"+formatETB(result.requested)+"</strong><br>"+
-                "Withdrawal fee (15%): <strong>"+formatETB(result.fee)+"</strong><br>"+
-                "Estimated amount you receive: <strong>"+formatETB(result.net)+"</strong>";
-        }else{
-            amountDisplay.textContent="0.00 ETB";
-            detail.textContent="Enter an amount to calculate the 15% withdrawal fee and your estimated net payout.";
-        }
-    }else{
-        amountDisplay.textContent=formatETB(Math.max(0,amount));
-        detail.textContent="Deposit request · No withdrawal fee";
-    }
-}
-function paymentNotice(){
-    const type=document.getElementById("paymentType").value;
-    const amount=Number(document.getElementById("paymentAmount").value);
-    const message=document.getElementById("paymentMessage");
-    message.className="payment-message";
-    if(!Number.isFinite(amount)||amount<=0){
-        message.textContent="Please enter a valid amount greater than zero.";
-        message.classList.add("show","error");
-        return;
-    }
-    if(type==="Withdrawal"){
-        const result=calculateWithdrawal(amount);
-        message.textContent=
-            "Withdrawal enquiry summary: Requested amount: "+formatETB(result.requested)+
-            " | 15% withdrawal fee: "+formatETB(result.fee)+
-            " | Estimated net payout: "+formatETB(result.net)+
-            ". This enquiry has not been submitted or saved. Contact official customer service to discuss your withdrawal.";
-    }else{
-        message.textContent="Deposit enquiry for "+formatETB(amount)+". This request has not been submitted or saved. Please contact official customer service for assistance.";
-    }
-    message.classList.add("show","warning");
-}
-
 function logout(){
     const modal=document.getElementById("logoutModal");
     modal.style.display="flex";
@@ -1179,6 +1393,7 @@ document.addEventListener("keydown",function(event){
         if(modal.style.display==="flex")closeLogoutModal();
     }
 });
+
 initializePremiumBankSelector();
 loadDashboard();
 </script>
