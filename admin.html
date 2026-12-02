@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Blue Horizon AI</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #EEF3FF;
+    color: #172554;
+}
+
+header {
+    background: #173CBA;
+    color: white;
+    padding: 22px;
+}
+
+header h2 {
+    font-size: 22px;
+}
+
+header p {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    padding: 18px;
+}
+
+h3 {
+    margin-bottom: 15px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 12px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #DCE5FF;
+}
+
+.card h4 {
+    margin-bottom: 10px;
+    color: #244CC5;
+}
+
+.value {
+    font-size: 25px;
+    font-weight: bold;
+    color: #173CBA;
+}
+
+button {
+    background: #244CC5;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    margin-bottom: 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+.menu button {
+    text-align: left;
+    background: white;
+    color: #173CBA;
+    border: 1px solid #DCE5FF;
+    margin-bottom: 7px;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #64748B;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>BLUE HORIZON AI</h2>
+    <p>ADMINISTRATION PANEL</p>
+    <p>Connecting Markets. Delivering Trust.</p>
+</header>
+
+<div class="container">
+
+<h3>Administrator Dashboard</h3>
+
+<div class="grid">
+    <div class="card">
+        <h4>Total Members</h4>
+        <div class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h4>Active Members</h4>
+        <div class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h4>Pending Tasks</h4>
+        <div class="value">0</div>
+    </div>
+
+    <div class="card">
+        <h4>Support Requests</h4>
+        <div class="value">0</div>
+    </div>
+</div>
+
+<div class="card menu">
+    <h4>Administration Menu</h4>
+
+    <button onclick="showAdminPage('members')">
+        Member Management
+    </button>
+
+    <button onclick="showAdminPage('membership')">
+        VIP Membership Management
+    </button>
+
+    <button onclick="showAdminPage('tasks')">
+        Task Management
+    </button>
+
+    <button onclick="showAdminPage('payments')">
+        Payment Records
+    </button>
+
+    <button onclick="showAdminPage('support')">
+        Customer Support
+    </button>
+</div>
+
+<section id="members" class="page">
+    <div class="card">
+        <h3>Member Management</h3>
+        <input type="text" placeholder="Search member ID or name">
+        <p>No member records connected.</p>
+    </div>
+</section>
+
+<section id="membership" class="page">
+    <div class="card">
+        <h3>VIP Membership Management</h3>
+        <select>
+            <option>Choose VIP Level</option>
+            <option>Level 1</option>
+            <option>Level 2</option>
+            <option>Level 3</option>
+            <option>Level 4</option>
+            <option>Level 5</option>
+            <option>Level 6</option>
+            <option>Level 7</option>
+            <option>Level 8</option>
+        </select>
+        <p>Membership records are not connected.</p>
+    </div>
+</section>
+
+<section id="tasks" class="page">
+    <div class="card">
+        <h3>Task Management</h3>
+        <input type="text" placeholder="Task title">
+        <input type="text" placeholder="Task description">
+        <button onclick="alert('Backend connection required to assign tasks.')">
+            Assign Task
+        </button>
+    </div>
+</section>
+
+<section id="payments" class="page">
+    <div class="card">
+        <h3>Payment Records</h3>
+        <p>No verified payment records connected.</p>
+    </div>
+</section>
+
+<section id="support" class="page">
+    <div class="card">
+        <h3>Support Requests</h3>
+        <p>No support messages connected.</p>
+    </div>
+</section>
+
+<button onclick="logout()" style="background:#172554;">
+    Log Out
+</button>
+
+</div>
+
+<footer>
+    © 2026 Blue Horizon AI Company
+</footer>
+
+<script>
+function showAdminPage(page) {
+    document.querySelectorAll(".page").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.getElementById(page).classList.add("active");
+
+    document.getElementById(page).scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function logout() {
+    if (confirm("Are you sure you want to leave?")) {
+        window.location.href = "index.html";
+    }
+}
+</script>
+
+</body>
+</html>
