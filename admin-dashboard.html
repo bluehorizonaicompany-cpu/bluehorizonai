@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | Blue Horizon AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f3f6fb;color:#172b4d}
+header{background:linear-gradient(120deg,#06152e,#075c91);color:white;padding:22px}
+.header{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header h2{font-size:20px}
+header p{font-size:11px;color:#c5d9ed;margin-top:6px}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px;font-weight:bold}
+.logout{background:#fff;color:#123b70}
+main{max-width:1100px;margin:25px auto;padding:0 16px}
+.welcome{margin-bottom:22px}
+.welcome h2{font-size:23px;color:#123b70}
+.welcome p{color:#8090a5;font-size:13px;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 4px 18px #102e5910}
+.card p{font-size:12px;color:#8290a3}
+.card h2{font-size:29px;color:#087fc1;margin-top:12px}
+.section{background:white;margin-top:24px;padding:20px;border-radius:14px;box-shadow:0 4px 18px #102e5910}
+.section h3{color:#123b70;margin-bottom:15px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.tab{background:#edf4fa;color:#123b70}
+.tab.active{background:#087fc1;color:white}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:550px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #edf1f6;overflow-wrap:anywhere}
+th{background:#f5f8fc;color:#45617e}
+#message{margin-top:18px;font-size:13px;color:#d13b3b;overflow-wrap:anywhere}
+.refresh{background:#087fc1;color:white;margin-bottom:15px}
+.empty{color:#8290a3;font-size:13px;padding:15px 0}
+@media(max-width:500px){header{padding:18px}.header{align-items:flex-start}.logout{padding:9px;font-size:11px}.card{padding:17px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="header">
+<div>
+<h2>BLUE HORIZON AI</h2>
+<p>ADMINISTRATION CONTROL CENTER</p>
+</div>
+<button class="logout" id="logout">LOG OUT</button>
+</div>
+</header>
+
+<main>
+<div class="welcome">
+<h2>Administrator Dashboard</h2>
+<p>Welcome to your secure company management portal.</p>
+</div>
+
+<div class="cards">
+<div class="card">
+<p>Total Registered Members</p>
+<h2 id="memberCount">—</h2>
+</div>
+<div class="card">
+<p>Total Deposit Submissions</p>
+<h2 id="depositCount">—</h2>
+</div>
+<div class="card">
+<p>Pending Deposits</p>
+<h2 id="pendingCount">—</h2>
+</div>
+</div>
+
+<div class="section">
+<h3>Company Records</h3>
+<div class="tabs">
+<button class="tab active" id="membersTab">MEMBERS</button>
+<button class="tab" id="depositsTab">DEPOSITS</button>
+</div>
+<button class="refresh" id="refresh">REFRESH DATA ↻</button>
+<div class="table-wrap">
+<table>
+<thead id="tableHead"></thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+<p id="message"></p>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
+const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const memberCount=document.getElementById("memberCount");
+const depositCount=document.getElementById("depositCount");
+const pendingCount=document.getElementById("pendingCount");
+const tableHead=document.getElementById("tableHead");
+const tableBody=document.getElementById("tableBody");
+const message=document.getElementById("message");
+
+let currentTable="Members";
+
+async function verifyAdmin(){
+const {data:{session},error}=await db.auth.getSession();
+
+if(error||!session){
+window.location.replace("admin-login.html");
+return false;
+}
+
+const {data:admin,error:adminError}=await db
+.from("admin_users")
+.select("user_id")
+.eq("user_id",session.user.id)
+.maybeSingle();
+
+if(adminError||!admin){
+await db.auth.signOut();
+window.location.replace("admin-login.html");
+return false;
+}
+return true;
+}
+
+async function getCount(table){
+const {count,error}=await db
+.from(table)
+.select("*",{count:"exact",head:true});
+
+if(error) throw error;
+return count ?? 0;
+}
+
+async function loadDashboard(){
+message.textContent="Loading dashboard...";
+
+try{
+const [members,deposits]=await Promise.all([
+getCount("Members"),
+getCount("deposit_submissions")
+]);
+
+memberCount.textContent=members;
+depositCount.textContent=deposits;
+
+const {data:pending,error}=await db
+.from("deposit_submissions")
+.select("*");
+
+if(error) throw error;
+
+const pendingRows=(pending||[]).filter(row=>{
+const status=String(row.status || row.deposit_status || "").toLowerCase();
+return status==="pending";
+});
+
+pendingCount.textContent=pendingRows.length;
+message.textContent="Dashboard data updated successfully.";
+message.style.color="#087443";
+
+await loadTable(currentTable);
+
+}catch(error){
+message.textContent="Could not load dashboard data: "+error.message;
+message.style.color="#d13b3b";
+}
+}
+
+function renderTable(rows){
+tableHead.replaceChildren();
+tableBody.replaceChildren();
+
+if(!rows || rows.length===0){
+const tr=document.createElement("tr");
+const td=document.createElement("td");
+td.colSpan=5;
+td.textContent="No records found.";
+td.className="empty";
+tr.appendChild(td);
+tableBody.appendChild(tr);
+return;
+}
+
+const columns=Object.keys(rows[0]);
+
+const headRow=document.createElement("tr");
+columns.forEach(key=>{
+const th=document.createElement("th");
+th.textContent=key;
+headRow.appendChild(th);
+});
+tableHead.appendChild(headRow);
+
+rows.forEach(row=>{
+const tr=document.createElement("tr");
+columns.forEach(key=>{
+const td=document.createElement("td");
+const value=row[key];
+
+if(value===null || value===undefined){
+td.textContent="—";
+}else if(typeof value==="object"){
+td.textContent=JSON.stringify(value);
+}else{
+td.textContent=String(value);
+}
+tr.appendChild(td);
+});
+tableBody.appendChild(tr);
+});
+}
+
+async function loadTable(table){
+currentTable=table;
+message.textContent="Loading "+table+"...";
+
+try{
+const {data,error}=await db
+.from(table)
+.select("*")
+.limit(100);
+
+if(error) throw error;
+
+renderTable(data);
+
+message.textContent="Showing up to 100 "+table+" records.";
+message.style.color="#087443";
+
+}catch(error){
+tableHead.replaceChildren();
+tableBody.replaceChildren();
+message.textContent="Unable to load "+table+": "+error.message;
+message.style.color="#d13b3b";
+}
+}
+
+document.getElementById("membersTab").onclick=()=>{
+document.getElementById("membersTab").classList.add("active");
+document.getElementById("depositsTab").classList.remove("active");
+loadTable("Members");
+};
+
+document.getElementById("depositsTab").onclick=()=>{
+document.getElementById("depositsTab").classList.add("active");
+document.getElementById("membersTab").classList.remove("active");
+loadTable("deposit_submissions");
+};
+
+document.getElementById("refresh").onclick=loadDashboard;
+
+document.getElementById("logout").onclick=async()=>{
+await db.auth.signOut();
+window.location.replace("admin-login.html");
+};
+
+(async()=>{
+const allowed=await verifyAdmin();
+if(allowed) await loadDashboard();
+})();
+</script>
+</body>
+</html>
