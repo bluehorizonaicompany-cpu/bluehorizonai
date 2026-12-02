@@ -1,0 +1,700 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP Membership | Blue Horizon AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+
+body{background:#F1F4FA;color:#102447}
+
+header{
+background:linear-gradient(135deg,#102447,#17345F);
+color:white;
+padding:27px 18px;
+text-align:center;
+border-bottom:1px solid rgba(255,255,255,.1)
+}
+
+header h2{font-size:24px;letter-spacing:1.5px}
+header p{font-size:12px;margin-top:7px;letter-spacing:1px}
+
+.container{max-width:850px;padding:22px 16px;margin:auto}
+.heading{margin-bottom:20px}
+.heading h2{font-size:23px;margin-bottom:7px;color:#102447}
+.heading p{color:#7B8798;font-size:14px;line-height:1.5}
+
+.current{
+background:linear-gradient(120deg,#102447,#1B5FC2);
+color:white;
+padding:25px;
+border-radius:17px;
+margin-bottom:28px;
+box-shadow:0 10px 25px rgba(16,36,71,.15)
+}
+
+.current h2{font-size:30px;margin:12px 0}
+.section-title{font-size:20px;margin-bottom:15px;color:#102447}
+
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+
+.level{
+background:white;
+padding:20px 16px;
+border-radius:15px;
+border:1px solid #E2E8F0;
+box-shadow:0 5px 16px rgba(16,36,71,.05)
+}
+
+.level h3{color:#1B5FC2;font-size:21px;margin:12px 0}
+
+.detail{
+display:flex;
+justify-content:space-between;
+gap:8px;
+padding:10px 0;
+border-bottom:1px solid #EDF1F5;
+font-size:13px
+}
+
+.detail span:first-child{color:#7B8798}
+.detail strong{text-align:right;color:#102447}
+
+button{cursor:pointer;font-weight:bold;border:0}
+
+.purchase-btn{
+width:100%;
+padding:14px;
+border-radius:9px;
+margin-top:16px;
+background:linear-gradient(135deg,#102447,#1B5FC2);
+color:white;
+box-shadow:0 5px 12px rgba(27,95,194,.18)
+}
+
+.purchase-btn:active,.submit-btn:active{transform:scale(.98)}
+
+.navigation{margin-top:28px;display:grid;gap:12px}
+
+.back{
+display:block;
+text-align:center;
+text-decoration:none;
+color:#1B5FC2;
+padding:14px;
+background:white;
+border:1px solid #E2E8F0;
+border-radius:9px;
+font-weight:bold
+}
+
+.logout{
+background:#102447;
+color:white;
+padding:14px;
+border-radius:9px;
+width:100%
+}
+
+.notice{
+font-size:12px;
+color:#718096;
+line-height:1.6;
+margin-top:20px;
+padding:15px;
+background:white;
+border:1px solid #E2E8F0;
+border-radius:10px
+}
+
+footer{text-align:center;padding:25px 15px;color:#7B8798;font-size:12px}
+
+#loading{text-align:center;padding:80px 15px;color:#1B5FC2}
+#error{display:none;text-align:center;padding:40px 20px;color:#DC2626}
+
+.deposit-page{display:none;max-width:650px;margin:25px auto;padding:18px}
+
+.deposit-card{
+background:white;
+border-radius:16px;
+padding:22px;
+margin-bottom:16px;
+border:1px solid #E2E8F0;
+box-shadow:0 5px 18px rgba(16,36,71,.06)
+}
+
+.deposit-card h3{color:#1B5FC2;margin-bottom:14px}
+.deposit-card p{font-size:14px;margin:11px 0;color:#64748B;line-height:1.5}
+.deposit-card strong{color:#102447}
+
+.copy-btn{
+background:#EAF0FA;
+color:#1B5FC2;
+padding:10px 13px;
+border-radius:7px;
+margin-top:5px
+}
+
+.amount-box{
+background:linear-gradient(120deg,#102447,#1B5FC2);
+color:white;
+padding:22px;
+border-radius:16px;
+text-align:center;
+margin-bottom:18px;
+box-shadow:0 8px 20px rgba(16,36,71,.18)
+}
+
+.amount-box small{color:#DCE8FA}
+.amount-box h2{color:white;font-size:29px;margin:8px 0}
+
+.back-btn{
+width:100%;
+padding:14px;
+background:#102447;
+color:white;
+border-radius:9px;
+margin-top:10px
+}
+
+.telegram-btn{
+display:block;
+text-align:center;
+text-decoration:none;
+background:#1B5FC2;
+color:white;
+padding:14px;
+border-radius:9px;
+margin-top:12px;
+font-weight:bold
+}
+
+.deposit-form{
+background:linear-gradient(145deg,#102447,#17345F 65%,#1B5FC2);
+color:white;
+border-radius:19px;
+padding:23px;
+margin:18px 0;
+box-shadow:0 12px 28px rgba(16,36,71,.2)
+}
+
+.form-label{
+display:block;
+font-size:13px;
+font-weight:bold;
+margin:18px 0 8px;
+color:#E5EDFF
+}
+
+.form-input{
+width:100%;
+padding:15px;
+border:1px solid #4967A6;
+border-radius:10px;
+background:#F8FAFF;
+color:#102447;
+font-size:15px;
+outline:none
+}
+
+.form-input:focus{border:2px solid #8DB5FF}
+
+.upload-area{
+display:block;
+margin-top:8px;
+padding:24px 14px;
+text-align:center;
+border:2px dashed #7898D8;
+border-radius:12px;
+background:rgba(255,255,255,.08);
+cursor:pointer
+}
+
+.upload-area strong{display:block;margin-bottom:7px;color:white}
+.upload-area span{font-size:12px;color:#D5E3FF;line-height:1.5}
+.upload-area input{display:none}
+
+#fileName{
+display:block;
+margin-top:12px;
+color:#C5DCFF;
+font-size:12px;
+overflow-wrap:anywhere
+}
+
+.submit-btn{
+width:100%;
+padding:16px;
+border-radius:10px;
+margin-top:20px;
+background:linear-gradient(135deg,#1B5FC2,#3479DC);
+color:white;
+font-size:14px;
+box-shadow:0 5px 16px rgba(0,0,0,.15);
+display:flex;
+align-items:center;
+justify-content:center;
+gap:10px;
+transition:opacity .2s,transform .2s
+}
+
+.submit-btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+.submit-btn.is-loading{background:#315F9E}
+
+.submit-spinner{
+width:19px;
+height:19px;
+border:3px solid rgba(255,255,255,.3);
+border-top-color:white;
+border-radius:50%;
+display:inline-block;
+animation:submitSpin .75s linear infinite;
+flex-shrink:0
+}
+
+@keyframes submitSpin{to{transform:rotate(360deg)}}
+
+.form-message{
+display:none;
+margin-top:15px;
+padding:13px;
+border-radius:9px;
+font-size:13px;
+line-height:1.5
+}
+
+.form-success{display:block;background:#DCFCE7;color:#166534}
+.form-error{display:block;background:#FEE2E2;color:#991B1B}
+
+.form-note{font-size:12px;color:#C5D7FF;line-height:1.6;margin-top:13px}
+
+@media(max-width:420px){
+.levels{grid-template-columns:1fr}
+.deposit-page{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">Loading membership information...</div>
+
+<div id="page" style="display:none">
+
+<header>
+<h2>BLUE HORIZON AI</h2>
+<p>CONNECTING MARKETS. DELIVERING TRUST.</p>
+<p>VIP MEMBERSHIP CENTER</p>
+</header>
+
+<div class="container">
+
+<div class="heading">
+<h2>Membership Center</h2>
+<p>Choose your preferred membership level.</p>
+</div>
+
+<section class="current">
+<p>YOUR CURRENT MEMBERSHIP</p>
+<h2 id="currentLevel">LEVEL 1</h2>
+<p id="membershipStatus">Loading account status...</p>
+</section>
+
+<h3 class="section-title">Available Membership Levels</h3>
+<div class="levels" id="levels"></div>
+
+<div class="notice">
+<strong>Important:</strong> Daily income figures are advertised amounts, not guaranteed returns. Review all membership terms and risks before making a payment.
+</div>
+
+<div class="navigation">
+<a class="back" href="dashboard.html">← Back to Dashboard</a>
+<button class="logout" onclick="logout()">LOG OUT</button>
+</div>
+</div>
+</div>
+
+<div id="depositPage" class="deposit-page">
+
+<div class="heading">
+<h2>Membership Deposit</h2>
+<p>Complete your membership payment and submit your transaction details for verification.</p>
+</div>
+
+<div class="amount-box">
+<small>SELECTED MEMBERSHIP</small>
+<h2 id="depositLevel">LEVEL 1</h2>
+<small>Required activation payment</small>
+<h2 id="depositAmount">500 ETB</h2>
+</div>
+
+<div class="deposit-card">
+<h3>Commercial Bank of Ethiopia</h3>
+<p>Account Name: <strong>Yohanis Kebede</strong></p>
+<p>Account Number: <strong>1000196762316</strong></p>
+<button class="copy-btn" onclick="copyText('1000196762316')">COPY ACCOUNT NUMBER</button>
+</div>
+
+<div class="deposit-card">
+<h3>Bank of Abyssinia</h3>
+<p>Account Number: <strong>248106007</strong></p>
+<button class="copy-btn" onclick="copyText('248106007')">COPY ACCOUNT NUMBER</button>
+</div>
+
+<div class="deposit-card">
+<h3>Telebirr</h3>
+<p>Account Number: <strong>0918902731</strong></p>
+<button class="copy-btn" onclick="copyText('0918902731')">COPY ACCOUNT NUMBER</button>
+</div>
+
+<div class="deposit-card">
+<h3>Payment Instructions</h3>
+<p>1. Select one of the available payment methods.</p>
+<p>2. Deposit the exact membership activation amount.</p>
+<p>3. Keep your payment receipt or screenshot.</p>
+<p>4. Enter your FT transaction code below and upload your receipt.</p>
+</div>
+
+<form id="depositForm" class="deposit-form">
+<h2 style="font-size:21px;letter-spacing:.5px">DEPOSIT CONFIRMATION</h2>
+<p style="font-size:13px;color:#D5E3FF;margin-top:8px;line-height:1.5">
+Submit your transaction information for account verification.
+</p>
+
+<label class="form-label" for="ftCode">FT TRANSACTION CODE</label>
+<input class="form-input" type="text" id="ftCode" placeholder="Enter your FT code" maxlength="100" required autocomplete="off">
+
+<label class="form-label">DEPOSIT SCREENSHOT</label>
+<label class="upload-area" for="depositScreenshot">
+<strong>＋ Upload Deposit Screenshot</strong>
+<span>Tap here to select your payment receipt image.<br>JPG, PNG or WEBP · Maximum 5 MB</span>
+<input type="file" id="depositScreenshot" accept="image/jpeg,image/png,image/webp" required>
+<span id="fileName">No screenshot selected</span>
+</label>
+
+<button class="submit-btn" id="submitDeposit" type="submit" aria-busy="false">
+<span id="submitButtonText">SUBMIT DEPOSIT FOR VERIFICATION</span>
+</button>
+
+<div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+
+<p class="form-note">
+Your screenshot and FT code will be submitted securely for review.
+Your membership is not activated automatically. Please wait for verification.
+</p>
+</form>
+
+<div class="deposit-card">
+<h3>Need Assistance?</h3>
+<p>Contact our customer service team if you need help with your deposit submission.</p>
+<a class="telegram-btn" id="confirmTelegram" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener">
+CONTACT CUSTOMER SERVICE
+</a>
+</div>
+
+<button class="back-btn" onclick="backToMembership()">BACK TO MEMBERSHIP</button>
+<button class="back-btn" onclick="logout()">LOG OUT</button>
+
+</div>
+
+<div id="error">Unable to load your account. Please log in again.</div>
+
+<footer>© 2026 Blue Horizon AI Company. All rights reserved.</footer>
+
+<script>
+const SUPABASE_URL = "https://rcgbrkiwjlgxtlejcjbm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const plans = {
+    1:{payment:500,daily:22,days:46},
+    2:{payment:1000,daily:44,days:46},
+    3:{payment:2000,daily:88,days:50},
+    4:{payment:7000,daily:308,days:50},
+    5:{payment:10000,daily:440,days:50},
+    6:{payment:25000,daily:1100,days:50},
+    7:{payment:60000,daily:2640,days:50},
+    8:{payment:75000,daily:3300,days:50}
+};
+
+let currentUser = null;
+let selectedLevel = null;
+
+async function loadMembership(){
+    try{
+        const {data:{session},error:authError} =
+            await supabaseClient.auth.getSession();
+
+        if(authError || !session){
+            window.location.replace("index.html");
+            return;
+        }
+
+        currentUser = session.user;
+
+        const {data:member,error} = await supabaseClient
+            .from("Members")
+            .select("membership_level,account_status")
+            .eq("id",session.user.id)
+            .maybeSingle();
+
+        if(error) throw error;
+
+        const level = Number(member?.membership_level);
+
+        document.getElementById("currentLevel").textContent =
+            Number.isInteger(level) && level>=1 && level<=8
+            ? "LEVEL "+level : "NOT ASSIGNED";
+
+        document.getElementById("membershipStatus").textContent =
+            "Account status: "+(member?.account_status || "Not available");
+
+        renderPlans();
+
+        document.getElementById("loading").style.display="none";
+        document.getElementById("page").style.display="block";
+
+    }catch(error){
+        console.error(error);
+        document.getElementById("loading").style.display="none";
+        document.getElementById("error").style.display="block";
+    }
+}
+
+function renderPlans(){
+    const container = document.getElementById("levels");
+    container.innerHTML = "";
+
+    for(let level=1;level<=8;level++){
+        const plan=plans[level];
+
+        container.innerHTML += `
+        <div class="level">
+            <p>MEMBERSHIP PLAN</p>
+            <h3>LEVEL ${level}</h3>
+            <div class="detail"><span>Activation Payment</span><strong>${plan.payment.toLocaleString()} ETB</strong></div>
+            <div class="detail"><span>Advertised Daily Income</span><strong>${plan.daily.toLocaleString()} ETB</strong></div>
+            <div class="detail"><span>Duration</span><strong>${plan.days} Days</strong></div>
+            <button class="purchase-btn" onclick="purchaseLevel(${level})">PURCHASE</button>
+        </div>`;
+    }
+}
+
+function purchaseLevel(level){
+    if(!plans[level]) return;
+
+    selectedLevel = level;
+    const plan=plans[level];
+
+    document.getElementById("page").style.display="none";
+    document.getElementById("depositPage").style.display="block";
+
+    document.getElementById("depositLevel").textContent="LEVEL "+level;
+    document.getElementById("depositAmount").textContent=
+        plan.payment.toLocaleString()+" ETB";
+
+    document.getElementById("depositForm").reset();
+    document.getElementById("fileName").textContent="No screenshot selected";
+    showFormMessage("", "");
+
+    const message =
+        "Hello Customer Service. I am "+(currentUser.phone || "a member")+
+        ". I have selected VIP Level "+level+
+        " with an activation payment of "+plan.payment+
+        " ETB. Please assist me with payment confirmation.";
+
+    document.getElementById("confirmTelegram").href =
+        "https://t.me/Blue_Horizon_Service1?text="+encodeURIComponent(message);
+
+    window.scrollTo(0,0);
+}
+
+function backToMembership(){
+    document.getElementById("depositPage").style.display="none";
+    document.getElementById("page").style.display="block";
+    window.scrollTo(0,0);
+}
+
+document.getElementById("depositScreenshot").addEventListener("change",function(){
+    const file=this.files[0];
+    document.getElementById("fileName").textContent =
+        file ? "Selected: "+file.name : "No screenshot selected";
+});
+
+function showFormMessage(type,message){
+    const box=document.getElementById("formMessage");
+    box.className="form-message";
+
+    if(!message){
+        box.textContent="";
+        return;
+    }
+
+    box.textContent=message;
+    box.classList.add(type==="success" ? "form-success" : "form-error");
+}
+
+function setSubmitLoading(isLoading){
+    const button=document.getElementById("submitDeposit");
+
+    button.disabled=isLoading;
+    button.setAttribute("aria-busy",String(isLoading));
+    button.classList.toggle("is-loading",isLoading);
+
+    if(isLoading){
+        button.innerHTML =
+            '<span class="submit-spinner" aria-hidden="true"></span>'+
+            '<span id="submitButtonText">SUBMITTING...</span>';
+    }else{
+        button.innerHTML =
+            '<span id="submitButtonText">SUBMIT DEPOSIT FOR VERIFICATION</span>';
+    }
+}
+
+document.getElementById("depositForm").addEventListener("submit",async function(event){
+    event.preventDefault();
+
+    const submitButton=document.getElementById("submitDeposit");
+
+    if(submitButton.disabled) return;
+
+    if(!currentUser){
+        showFormMessage("error","Please log in again before submitting.");
+        return;
+    }
+
+    if(!selectedLevel || !plans[selectedLevel]){
+        showFormMessage("error","Please select a membership level first.");
+        return;
+    }
+
+    const ftCode=document.getElementById("ftCode").value.trim();
+    const file=document.getElementById("depositScreenshot").files[0];
+
+    if(!ftCode){
+        showFormMessage("error","Please enter your FT transaction code.");
+        return;
+    }
+
+    if(!file){
+        showFormMessage("error","Please upload your deposit screenshot.");
+        return;
+    }
+
+    const allowedTypes=["image/jpeg","image/png","image/webp"];
+
+    if(!allowedTypes.includes(file.type)){
+        showFormMessage("error","Please upload a JPG, PNG or WEBP image.");
+        return;
+    }
+
+    if(file.size>5*1024*1024){
+        showFormMessage("error","Your screenshot must be smaller than 5 MB.");
+        return;
+    }
+
+    setSubmitLoading(true);
+    showFormMessage("", "");
+
+    try{
+        const extension = file.type==="image/png" ? "png" :
+                          file.type==="image/webp" ? "webp" : "jpg";
+
+        const filePath =
+            currentUser.id+"/"+Date.now()+"_"+crypto.randomUUID()+"."+extension;
+
+        const {error:uploadError}=await supabaseClient.storage
+            .from("deposit-proofs")
+            .upload(filePath,file,{
+                contentType:file.type,
+                upsert:false
+            });
+
+        if(uploadError) throw uploadError;
+
+        const {error:insertError}=await supabaseClient
+            .from("deposit_submissions")
+            .insert({
+                user_id:currentUser.id,
+                membership_level:selectedLevel,
+                amount:plans[selectedLevel].payment,
+                ft_code:ftCode,
+                screenshot_path:filePath,
+                status:"pending"
+            });
+
+        if(insertError) throw insertError;
+
+        showFormMessage(
+            "success",
+            "Your deposit confirmation has been submitted successfully. Status: PENDING VERIFICATION. Please wait for customer service to review your payment."
+        );
+
+        document.getElementById("depositForm").reset();
+        document.getElementById("fileName").textContent="No screenshot selected";
+
+    }catch(error){
+        console.error("Deposit submission error:",error);
+
+        showFormMessage(
+            "error",
+            "Submission failed: "+(error.message || "Please try again or contact customer service.")
+        );
+
+    }finally{
+        setSubmitLoading(false);
+    }
+});
+
+function copyText(value){
+    if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(value)
+        .then(()=>alert("Account number copied: "+value))
+        .catch(()=>fallbackCopy(value));
+    }else{
+        fallbackCopy(value);
+    }
+}
+
+function fallbackCopy(value){
+    const input=document.createElement("textarea");
+    input.value=value;
+    document.body.appendChild(input);
+    input.select();
+
+    try{
+        document.execCommand("copy");
+        alert("Account number copied: "+value);
+    }catch(error){
+        alert("Please copy this account number: "+value);
+    }
+
+    input.remove();
+}
+
+async function logout(){
+    if(!confirm("Are you sure you want to log out?")) return;
+
+    const {error}=await supabaseClient.auth.signOut();
+
+    if(error){
+        alert("Unable to log out. Please try again.");
+        return;
+    }
+
+    window.location.replace("index.html");
+}
+
+loadMembership();
+</script>
+
+</body>
+</html>
