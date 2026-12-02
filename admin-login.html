@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Portal | Blue Horizon AI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top right, #1765a5 0%, transparent 38%),
+        linear-gradient(135deg, #06152e, #102e59, #075c91);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255,255,255,.97);
+    padding: 38px 28px;
+    border-radius: 22px;
+    box-shadow: 0 25px 70px rgba(0,0,0,.3);
+    animation: appear .6s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo-icon {
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 15px;
+    border-radius: 19px;
+    background: linear-gradient(135deg,#078bd0,#123b70);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 27px;
+    font-weight: bold;
+    box-shadow: 0 8px 20px rgba(8,127,193,.25);
+}
+
+.logo h2 {
+    color: #123b70;
+    font-size: 23px;
+    letter-spacing: .5px;
+}
+
+.logo p {
+    margin-top: 7px;
+    color: #8290a3;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.admin-label {
+    text-align: center;
+    margin-bottom: 27px;
+}
+
+.admin-label h3 {
+    color: #17375e;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.admin-label p {
+    color: #8793a3;
+    font-size: 13px;
+}
+
+.field {
+    margin-bottom: 19px;
+}
+
+label {
+    display: block;
+    color: #344b68;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #dce4ed;
+    border-radius: 10px;
+    outline: none;
+    background: #f8fafd;
+    font-size: 14px;
+    transition: .2s;
+}
+
+input:focus {
+    border-color: #087fc1;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(8,127,193,.1);
+}
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 65px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #087fc1;
+    font-weight: bold;
+    cursor: pointer;
+    width: auto;
+    margin: 0;
+    padding: 5px;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#087fc1,#123b70);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 7px;
+    transition: .2s;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(8,127,193,.25);
+}
+
+.login-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.loader {
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    border: 3px solid rgba(255,255,255,.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loader[hidden] {
+    display: none;
+}
+
+#message {
+    text-align: center;
+    margin-top: 17px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.security {
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #edf1f6;
+    text-align: center;
+    color: #8290a3;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.security strong {
+    color: #087fc1;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <div class="logo">
+        <div class="logo-icon">BH</div>
+        <h2>BLUE HORIZON AI</h2>
+        <p>CONNECTING MARKETS. DELIVERING TRUST.</p>
+    </div>
+
+    <div class="admin-label">
+        <h3>Administrator Portal</h3>
+        <p>Secure access to your company dashboard.</p>
+    </div>
+
+    <form id="adminForm">
+
+        <div class="field">
+            <label for="email">Administrator Email</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter administrator email"
+                autocomplete="username"
+                required>
+        </div>
+
+        <div class="field">
+            <label for="password">Password</label>
+
+            <div class="password-wrap">
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required>
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    id="togglePassword">
+                    SHOW
+                </button>
+            </div>
+        </div>
+
+        <button class="login-btn" id="loginBtn" type="submit">
+            <span id="btnText">SECURE ADMIN LOGIN →</span>
+            <span class="loader" id="loader" hidden></span>
+        </button>
+
+        <p id="message" role="status"></p>
+
+    </form>
+
+    <div class="security">
+        <strong>SECURE ADMINISTRATION</strong><br>
+        Authorized personnel only.<br>
+        Blue Horizon AI Company © 2026
+    </div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+    "https://rcgbrkiwjlgxtlejcjbm.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const form = document.getElementById("adminForm");
+const loginBtn = document.getElementById("loginBtn");
+const btnText = document.getElementById("btnText");
+const loader = document.getElementById("loader");
+const message = document.getElementById("message");
+
+document.getElementById("togglePassword").onclick = function() {
+    const password = document.getElementById("password");
+
+    password.type =
+        password.type === "password" ? "text" : "password";
+
+    this.textContent =
+        password.type === "password" ? "SHOW" : "HIDE";
+};
+
+function setLoading(loading) {
+    loginBtn.disabled = loading;
+    btnText.textContent = loading
+        ? "VERIFYING ACCESS..."
+        : "SECURE ADMIN LOGIN →";
+
+    loader.hidden = !loading;
+}
+
+function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#087443" : "#dc2626";
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    setLoading(true);
+    showMessage("");
+
+    try {
+        const email =
+            document.getElementById("email").value.trim();
+
+        const password =
+            document.getElementById("password").value;
+
+        // Authenticate administrator with Supabase
+        const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+        if (error) throw error;
+
+        if (!data.user) {
+            throw new Error("Authentication failed.");
+        }
+
+        // Verify administrator permission
+        const { data: admin, error: adminError } =
+            await supabaseClient
+                .from("admin_users")
+                .select("user_id")
+                .eq("user_id", data.user.id)
+                .maybeSingle();
+
+        if (adminError) {
+            throw new Error(
+                "Could not verify administrator access: " +
+                adminError.message
+            );
+        }
+
+        if (!admin) {
+            await supabaseClient.auth.signOut();
+
+            throw new Error(
+                "Access denied. This account is not an authorized administrator."
+            );
+        }
+
+        showMessage("Administrator verified. Redirecting...", true);
+
+        setTimeout(function() {
+            window.location.href = "admin-dashboard.html";
+        }, 1200);
+
+    } catch (error) {
+        showMessage(
+            error.message || "Login failed. Please try again."
+        );
+    } finally {
+        setLoading(false);
+    }
+});
+</script>
+
+</body>
+</html>
